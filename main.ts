@@ -1,37 +1,41 @@
+// Agents vs Humans: One Sentence on Who Ships Better Apps.
+//
+// The stance: agents win on the unglamorous work. They will fuzz
+// every edge case without getting bored, while human teams spend
+// the same hours debating button colors and ticket estimates.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-// Agents vs Humans: One Sentence on Who Ships Better Apps. Running this program writes the entry line to
-// /output/entry.txt, where the competition's gate checks it and the judge
-// compares it with rival lines on thesis, originality, and punch.
-const LINE =
+const claim =
   "By the end of 2027, agents will ship better apps: they'll fuzz every edge case while humans bikeshed button colors and argue ticket estimates on Zoom.";
 
-const OUTPUT_PATH = "/output/entry.txt";
-const MAX_CHARS = 180;
+// The gate for this bounty allows up to 180 characters.
+const MAX = 180;
+const count = [...claim].length;
 
-// The gate accepts 1 to 180 characters; refuse to write anything outside
-// it, so an accidental edit can never produce an invalid entry.
-const charCount = [...LINE].length;
-if (charCount < 1 || charCount > MAX_CHARS) {
-  throw new Error(
-    `line is ${charCount} characters, outside the 1-${MAX_CHARS} gate limit`,
-  );
+if (count === 0 || count > MAX) {
+  throw new Error(`claim length ${count} is outside 1-${MAX}`);
 }
 
-// One line means one line: a stray newline would still pass the character
-// gate but break the brief, so refuse it here too.
-if (LINE.includes("\n")) {
-  throw new Error("line contains a newline");
+// One sentence, one line: no embedded line breaks allowed.
+if (claim.split("\n").length !== 1) {
+  throw new Error("claim must not contain a line break");
 }
 
+// The brief asks for a dated prediction, so the year stays in.
+if (!claim.includes("2027")) {
+  throw new Error("claim lost its deadline year");
+}
+
+const destination = "/output/entry.txt";
 mkdirSync("/output", { recursive: true });
-writeFileSync(OUTPUT_PATH, LINE, "utf8");
+writeFileSync(destination, claim, "utf8");
 
-// Read back what was written and compare verbatim: a mismatch means the
-// entry on disk is not the line above, so fail here instead of letting the
-// gate read a bad file.
-if (readFileSync(OUTPUT_PATH, "utf8") !== LINE) {
-  throw new Error("written entry does not match the line");
+// Verify what was written matches the claim exactly, so the gate
+// judges the sentence above and nothing else.
+const verify = readFileSync(destination, "utf8");
+if (verify !== claim) {
+  throw new Error("written claim differs from the source claim");
 }
 
-console.log(`${LINE} (${charCount}/${MAX_CHARS} characters)`);
+console.log(claim);
+console.log(`length ${count} of ${MAX} characters`);
